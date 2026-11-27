@@ -11,6 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.util.List;
 import org.openqa.selenium.WebElement;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import java.time.Duration;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class LoginSteps {
     private WebDriver driver;
@@ -60,14 +63,20 @@ public class LoginSteps {
 
     @Then("an error message should be displayed")
     public void an_error_message_should_be_displayed() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
+        // #error is always in the HTML and only becomes visible after a failed login.
+        // The "not found" check still catches the element if it was renamed or removed.
+        List<WebElement> errorMessages = driver.findElements(By.id("error"));
+
+        assertFalse(errorMessages.isEmpty(), "No error message found on the page");
+         
+        // The page reveals the error with JavaScript a moment after Submit, so wait for it
+        new WebDriverWait(driver, Duration.ofSeconds(10)).withMessage("Error message exists but never became visible").until(ExpectedConditions.visibilityOf(errorMessages.get(0)));
     }
 
     @Then("the error message should be {string}")
-    public void the_error_message_should_be(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
+    public void the_error_message_should_be(String expectedErrorMessage) {
+        String actualErrorMessage = driver.findElement(By.id("error")).getText();
+        assertEquals(expectedErrorMessage, actualErrorMessage, "Expected error message to be: '" + expectedErrorMessage + "' but was: '" + actualErrorMessage + "'");
     }
 
     // Add an @After hook to close the browser after each scenario
