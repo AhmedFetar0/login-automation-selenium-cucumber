@@ -3,27 +3,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
-
-import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import loginautomation.pages.LoggedInPage;
 import loginautomation.pages.LoginPage;
 
 public class LoginSteps {
     private WebDriver driver;
     private LoginPage loginPage;
+    private LoggedInPage loggedInPage;
 
     @Given("I open the login page")
     public void i_open_the_login_page() {
         driver = new ChromeDriver();
         loginPage = new LoginPage(driver);
+        loggedInPage = new LoggedInPage(driver);
         loginPage.open();
     }
 
@@ -45,13 +44,13 @@ public class LoginSteps {
 
     @Then("the page URL should contain {string}")
     public void the_page_url_should_contain(String expectedUrlPart) {
-        String currentUrl = driver.getCurrentUrl();
+        String currentUrl = loggedInPage.getCurrentUrl();
         assertTrue(currentUrl.contains(expectedUrlPart), "Expected URL to contain: " + expectedUrlPart + " but was: " + currentUrl);
     }
 
     @Then("the page should contain the text {string} or {string}")
     public void the_page_should_contain_the_text_or(String firstOption, String secondOption) {
-        String pageText = driver.findElement(By.tagName("body")).getText();
+        String pageText = loggedInPage.getPageText();
         assertTrue(pageText.contains(firstOption) || pageText.contains(secondOption), "Expected '" + firstOption + "' or '" + secondOption + "' but page said: " + pageText);
     }
 
@@ -59,10 +58,9 @@ public class LoginSteps {
     public void the_button_should_be_displayed(String buttonName) {
         // findElements returns an empty list instead of throwing, so we can report
         // "missing from the page" and "present but hidden" as separate failures.
-        List<WebElement> buttons = driver.findElements(By.linkText(buttonName));
-
-        assertFalse(buttons.isEmpty(), "No '" + buttonName + "' button found on the page");
-        assertTrue(buttons.get(0).isDisplayed(), "'" + buttonName + "' button exists but is not visible");
+        
+        assertTrue(loggedInPage.isButtonPresent(buttonName), "No '" + buttonName + "' button found on the page");
+        assertTrue(loggedInPage.isButtonDisplayed(buttonName), "'" + buttonName + "' button exists but is not visible");
     }
 
     @Then("an error message should be displayed")
