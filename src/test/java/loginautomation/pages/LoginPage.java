@@ -7,6 +7,7 @@ import java.time.Duration;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+/** Login page: locators and actions. Reports what's on the page; no assertions. */
 public class LoginPage {
     private static final String URL = "https://practicetestautomation.com/practice-test-login/";
 
@@ -44,9 +45,10 @@ public class LoginPage {
     public void waitForErrorMessage() {
         // The page reveals the error with JavaScript a moment after Submit, so wait for it.
         new WebDriverWait(driver, Duration.ofSeconds(10))
-        .withMessage("Error message exists but never became visible")
-        .until(ExpectedConditions.visibilityOfElementLocated(ERROR_MESSAGE));
-}
+            .withMessage("Error message exists but never became visible")
+            .until(ExpectedConditions.visibilityOfElementLocated(ERROR_MESSAGE));
+    }
+
 
     public String getErrorMessageText() {
         return driver.findElement(ERROR_MESSAGE).getText();

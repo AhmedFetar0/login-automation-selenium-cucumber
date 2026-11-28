@@ -1,11 +1,9 @@
 package loginautomation.steps;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
-
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -13,6 +11,7 @@ import io.cucumber.java.en.When;
 import loginautomation.pages.LoggedInPage;
 import loginautomation.pages.LoginPage;
 
+/** Step definitions for login.feature. Calls the page objects, then asserts the results. */
 public class LoginSteps {
     private WebDriver driver;
     private LoginPage loginPage;
@@ -45,20 +44,21 @@ public class LoginSteps {
     @Then("the page URL should contain {string}")
     public void the_page_url_should_contain(String expectedUrlPart) {
         String currentUrl = loggedInPage.getCurrentUrl();
-        assertTrue(currentUrl.contains(expectedUrlPart), "Expected URL to contain: " + expectedUrlPart + " but was: " + currentUrl);
+        assertTrue(currentUrl.contains(expectedUrlPart),
+        "Expected URL to contain: " + expectedUrlPart + " but was: " + currentUrl);
     }
 
     @Then("the page should contain the text {string} or {string}")
     public void the_page_should_contain_the_text_or(String firstOption, String secondOption) {
         String pageText = loggedInPage.getPageText();
-        assertTrue(pageText.contains(firstOption) || pageText.contains(secondOption), "Expected '" + firstOption + "' or '" + secondOption + "' but page said: " + pageText);
+        assertTrue(pageText.contains(firstOption) || pageText.contains(secondOption),
+        "Expected '" + firstOption + "' or '" + secondOption + "' but page said: " + pageText);
     }
 
     @Then("the {string} button should be displayed")
     public void the_button_should_be_displayed(String buttonName) {
-        // findElements returns an empty list instead of throwing, so we can report
-        // "missing from the page" and "present but hidden" as separate failures.
-        
+        // Checked separately so "missing from the page" and "present but hidden"
+        // give different failure messages.
         assertTrue(loggedInPage.isButtonPresent(buttonName), "No '" + buttonName + "' button found on the page");
         assertTrue(loggedInPage.isButtonDisplayed(buttonName), "'" + buttonName + "' button exists but is not visible");
     }

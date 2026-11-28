@@ -1,9 +1,9 @@
 Feature: Login
 
   Background:
-   Given I open the login page
+    Given I open the login page
   
- Scenario: Positive login test
+  Scenario: Positive login test
     When I type username "student" into the Username field
     And I type password "Password123" into the Password field
     And I push the Submit button
@@ -11,8 +11,7 @@ Feature: Login
     And the page should contain the text "Congratulations" or "successfully logged in"
     And the "Log out" button should be displayed
 
-
- Scenario Outline: Negative <field> test
+  Scenario Outline: Negative <field> test
     When I type username "<username>" into the Username field
     And I type password "<password>" into the Password field
     And I push the Submit button
