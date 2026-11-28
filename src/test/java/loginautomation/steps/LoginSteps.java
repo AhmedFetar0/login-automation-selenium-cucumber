@@ -1,42 +1,46 @@
 package loginautomation.steps;
-import io.cucumber.java.en.Given;
-import io.cucumber.java.en.When;
-import io.cucumber.java.en.Then;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import io.cucumber.java.After;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import java.util.List;
 import org.openqa.selenium.WebElement;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import java.time.Duration;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.chrome.ChromeDriver;
+
+import io.cucumber.java.After;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import loginautomation.pages.LoginPage;
 
 public class LoginSteps {
     private WebDriver driver;
+    private LoginPage loginPage;
 
     @Given("I open the login page")
     public void i_open_the_login_page() {
         driver = new ChromeDriver();
-        driver.get("https://practicetestautomation.com/practice-test-login/");
+        loginPage = new LoginPage(driver);
+        loginPage.open();
     }
 
     @When("I type username {string} into the Username field")
     public void i_type_username_into_the_username_field(String username) {
-        driver.findElement(By.id("username")).sendKeys(username);
+        
+        loginPage.enterUsername(username);
     }
 
     @When("I type password {string} into the Password field")
     public void i_type_password_into_the_password_field(String password) {
-        driver.findElement(By.id("password")).sendKeys(password);
+        loginPage.enterPassword(password);
     }
 
     @When("I push the Submit button")
     public void i_push_the_submit_button() {
-        driver.findElement(By.id("submit")).click();
+        loginPage.clickSubmit();
     }
 
     @Then("the page URL should contain {string}")
@@ -65,18 +69,13 @@ public class LoginSteps {
     public void an_error_message_should_be_displayed() {
         // #error is always in the HTML and only becomes visible after a failed login.
         // The "not found" check still catches the element if it was renamed or removed.
-        List<WebElement> errorMessages = driver.findElements(By.id("error"));
-
-        assertFalse(errorMessages.isEmpty(), "No error message found on the page");
-         
-        // The page reveals the error with JavaScript a moment after Submit, so wait for it
-        new WebDriverWait(driver, Duration.ofSeconds(10)).withMessage("Error message exists but never became visible").until(ExpectedConditions.visibilityOf(errorMessages.get(0)));
+        assertTrue(loginPage.isErrorMessagePresent(), "No error message found on the page");
+        loginPage.waitForErrorMessage();
     }
 
     @Then("the error message should be {string}")
     public void the_error_message_should_be(String expectedErrorMessage) {
-        String actualErrorMessage = driver.findElement(By.id("error")).getText();
-        assertEquals(expectedErrorMessage, actualErrorMessage, "Expected error message to be: '" + expectedErrorMessage + "' but was: '" + actualErrorMessage + "'");
+        assertEquals(expectedErrorMessage, loginPage.getErrorMessageText(), "Unexpected error message text");
     }
 
     // Add an @After hook to close the browser after each scenario
