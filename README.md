@@ -34,7 +34,7 @@ src/test/
 
 ##  Notes
 
-- **Page Object Model.** Locators live in one class per page; steps only call page methods and assert.
+- **Page Object Model.** Locators live in one class per page, so steps only call page methods and assert.
 - **Scenario Outline** for the two negative cases: same steps, different data.
 - **Explicit wait** for the error message: it's revealed by JavaScript just after Submit, so an instant check failed. Waits for visibility instead of `Thread.sleep`.
 - **Fresh browser per scenario**, closed by an `@After` hook even when a test fails.
